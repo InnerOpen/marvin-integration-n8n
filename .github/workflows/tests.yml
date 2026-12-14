@@ -8,15 +8,19 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The oldest SDK this plugin accepts, and the release Marvin core ships.
+        sdk: [v0.13.0, v0.20.0]
     steps:
       - uses: actions/checkout@v4
         with:
           path: MarvinIntegrationN8n
-      - name: Check out the SDK next to this repo (resolved via [tool.uv.sources]; the release this plugin requires)
+      - name: Check out the SDK next to this repo (resolved via [tool.uv.sources])
         uses: actions/checkout@v4
         with:
           repository: InnerOpen/marvin-integration-sdk
-          ref: v0.13.0
+          ref: ${{ matrix.sdk }}
           path: MarvinIntegrationSDK
       - uses: astral-sh/setup-uv@v6
         with:
@@ -26,4 +30,6 @@ jobs:
         run: uv run --extra dev pytest -q
       - name: Lint
         working-directory: MarvinIntegrationN8n
-        run: uv run --extra dev ruff check .
+        run: |
+          uv run --extra dev ruff check .
+          uv run --extra dev ruff format --check .
