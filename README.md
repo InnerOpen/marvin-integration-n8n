@@ -9,7 +9,7 @@ back. Marvin keeps one **automation result** for each trigger (in flight, succee
 carry n8n-specific codes, and the provider's error policy decides whether Marvin retries, sends the entry to review
 or tells an admin.
 
-Needs Marvin with automation results and integration SDK 0.13. Coming from 0.3? See [Upgrading to 0.4.0](#upgrading-to-040).
+Needs Marvin with automation results and integration SDK 0.23. Coming from 0.3? See [Upgrading to 0.4.0](#upgrading-to-040).
 
 ## Connection
 
@@ -292,7 +292,7 @@ uv run --extra dev ruff check .
 ```
 
 Resolves the SDK from a sibling checkout (`../MarvinIntegrationSDK`), as CI does with the SDK's `v0.13.0` tag. The
-package requires SDK 0.13 (`HandsOff`, `provider.result_status`). The conformance kit (`marvin_integration_sdk.testing`)
+package requires SDK 0.23 (its shared HTTP helpers). The conformance kit (`marvin_integration_sdk.testing`)
 runs in `tests/test_teaches.py` and checks the `hands_off` declaration.
 
 `tests/core/test_in_core.py` runs the plugin inside Marvin's core (blueprints and recipe validate, an old workspace updates, a

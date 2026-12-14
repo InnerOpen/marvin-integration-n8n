@@ -27,7 +27,6 @@ import re
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 from typing import ClassVar
 from urllib.parse import quote, urlencode, urlparse
 
@@ -45,6 +44,7 @@ from marvin_integration_sdk import (
     Retry,
     register_provider,
 )
+from marvin_integration_sdk.http import retry_after
 
 from .auth import AUTH_HEADER, AUTH_JWT, AUTH_MODES, AUTH_NONE, auth_headers
 from .content import CONTENT, WEBHOOK_SECRET_REF
@@ -255,24 +255,6 @@ def _webhook_path(value) -> str:
     return path
 
 
-def _retry_after(resp: Response) -> float | None:
-    """Seconds from a ``Retry-After`` header — delta-seconds or an HTTP date — or None."""
-    value = next((str(v).strip() for k, v in (resp.headers or {}).items() if k.lower() == "retry-after"), "")
-    if not value:
-        return None
-    try:
-        return max(0.0, float(value))
-    except ValueError:
-        pass
-    try:
-        when = parsedate_to_datetime(value)
-    except (TypeError, ValueError):
-        return None
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=UTC)
-    return max(0.0, (when - datetime.now(UTC)).total_seconds())
-
-
 def _n8n_message(resp: Response) -> str | None:
     """n8n's own error message (``{"message": …}``), or None when the body isn't shaped like n8n's."""
     try:
@@ -305,7 +287,7 @@ def _fail(resp: Response, what: str, redact: _Redactor, *, webhook: bool) -> N8n
     return N8nError(
         f"n8n {what} failed: HTTP {status}{f': {detail}' if detail else ''}",
         code,
-        retry_after=_retry_after(resp) if code == CODE_RATE_LIMITED else None,
+        retry_after=retry_after(resp) if code == CODE_RATE_LIMITED else None,
     )
 
 

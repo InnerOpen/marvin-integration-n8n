@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # The oldest SDK this plugin accepts, and the release Marvin core ships.
-        sdk: [v0.13.0, v0.20.0]
+        # The oldest SDK this plugin accepts (its floor). Add the release Marvin core pins once that is newer.
+        sdk: [v0.23.0]
     steps:
       - uses: actions/checkout@v4
         with:
