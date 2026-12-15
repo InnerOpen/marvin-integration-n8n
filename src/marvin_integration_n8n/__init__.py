@@ -3,4 +3,4 @@
 from .provider import N8nProvider
 
 __all__ = ["N8nProvider"]
-__version__ = "0.4.1"
+__version__ = "0.5.0"
